@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keygen Lisensi - Khusus Penjual</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            color: #1f2937;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            border-top: 5px solid #d4af37;
+        }
+        .badge {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        h1 { font-size: 20px; color: #064e3b; margin-bottom: 4px; }
+        p.sub { font-size: 12px; color: #6b7280; margin-bottom: 20px; line-height: 1.5; }
+        label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            outline: none;
+            transition: border-color 0.2s;
+            margin-bottom: 14px;
+        }
+        input:focus { border-color: #059669; }
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: #059669; color: #fff; margin-bottom: 16px; }
+        .btn-primary:hover { background: #047857; }
+        .result-box {
+            display: none;
+            background: #ecfdf5;
+            border: 2px dashed #10b981;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+        }
+        .result-label { font-size: 11px; font-weight: 700; color: #047857; text-transform: uppercase; margin-bottom: 6px; }
+        .result-key {
+            font-size: 20px;
+            font-weight: 800;
+            color: #064e3b;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            user-select: all;
+            word-break: break-all;
+        }
+        .btn-group { display: flex; gap: 8px; }
+        .btn-copy { background: #1f2937; color: #fff; flex: 1; padding: 10px; font-size: 12px; }
+        .btn-wa { background: #16a34a; color: #fff; flex: 1; padding: 10px; font-size: 12px; }
+        .note {
+            margin-top: 18px;
+            font-size: 11px;
+            color: #991b1b;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 10px 12px;
+            border-radius: 10px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <span class="badge">Rahasia Penjual</span>
+        <h1>Generator Kode Lisensi</h1>
+        <p class="sub">Masukkan <b>Kode Perangkat</b> yang dikirim pembeli (contoh: MDS-7A9F-22C1) untuk membuat Kode Aktivasi unik.</p>
+
+        <label for="inputDeviceId">Kode Perangkat Pembeli</label>
+        <input type="text" id="inputDeviceId" placeholder="MDS-XXXX-XXXX" autocomplete="off">
+
+        <label for="inputNamaPembeli">Nama Sekolah / Pembeli (Opsional, untuk pesan WA)</label>
+        <input type="text" id="inputNamaPembeli" placeholder="Contoh: Madrasah Al-Hidayah" style="text-transform: none; font-weight: 500; letter-spacing: 0;">
+
+        <button class="btn btn-primary" onclick="buatKode()">Buat Kode Aktivasi</button>
+
+        <div id="resultBox" class="result-box">
+            <div class="result-label">Kode Aktivasi Siap Kirim</div>
+            <div id="outputKey" class="result-key">KEY-0000-0000-0000</div>
+            <div class="btn-group">
+                <button class="btn btn-copy" onclick="salinKode()">Salin Kode</button>
+                <button class="btn btn-wa" onclick="kirimWA()">Kirim via WA</button>
+            </div>
+        </div>
+
+        <div class="note">
+            <b>Peringatan:</b> Jangan pernah membagikan file <b>Keygen_Penjual.html</b> ini kepada pembeli. File ini bekerja 100% offline di HP maupun laptop.
+        </div>
+    </div>
+
+    <script>
+        // KUNCI RAHASIA (Harus sama persis dengan yang ada di config.js)
+        const SECRET_SALT = "MADASA_DARUSSALAM_2026_PRO_KEY_#9821";
+
+        function generateLicenseKey(deviceId) {
+            const cleanId = (deviceId || "").trim().toUpperCase();
+            if (!cleanId) return "";
+            const str = cleanId + "|" + SECRET_SALT + "|" + cleanId.split("").reverse().join("");
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57, h3 = 0x12345678;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+                h3 = Math.imul(h3 ^ (ch + i), 2246822519);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h3 ^ (h3 >>> 13), 3266489909);
+            h3 = Math.imul(h3 ^ (h3 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+
+            const p1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+            const p2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+            const p3 = (h3 >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+            return `KEY-${p1}-${p2}-${p3}`;
+        }
+
+        function buatKode() {
+            const devId = document.getElementById("inputDeviceId").value.trim().toUpperCase();
+            if (!devId) {
+                alert("Masukkan Kode Perangkat pembeli terlebih dahulu!");
+                return;
+            }
+            const key = generateLicenseKey(devId);
+            document.getElementById("outputKey").innerText = key;
+            document.getElementById("resultBox").style.display = "block";
+        }
+
+        function salinKode() {
+            const key = document.getElementById("outputKey").innerText;
+            navigator.clipboard.writeText(key).then(() => {
+                alert("Kode Aktivasi berhasil disalin: " + key);
+            }).catch(() => {
+                prompt("Salin kode di bawah ini:", key);
+            });
+        }
+
+        function kirimWA() {
+            const devId = document.getElementById("inputDeviceId").value.trim().toUpperCase();
+            const nama = document.getElementById("inputNamaPembeli").value.trim();
+            const key = document.getElementById("outputKey").innerText;
+            const sapaan = nama ? `Halo *${nama}*,\n\n` : `Halo,\n\n`;
+            const pesan = `${sapaan}Berikut adalah Kode Aktivasi Aplikasi Madrasah Offline Anda:\n\n• Kode Perangkat: *${devId}*\n• Kode Aktivasi: *${key}*\n\nSilakan masukkan kode aktivasi tersebut pada layar aktivasi aplikasi. Terima kasih.`;
+            window.open("https://wa.me/?text=" + encodeURIComponent(pesan), "_blank");
+        }
+    </script>
+</body>
+</html>
