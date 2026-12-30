@@ -112,9 +112,11 @@
         <input type="text" id="inputNamaPembeli" placeholder="Contoh: Madrasah Al-Hidayah" style="text-transform: none; font-weight: 500; letter-spacing: 0;">
 
         <button class="btn btn-primary" onclick="buatKode()">Buat Kode Aktivasi</button>
+        <button class="btn btn-primary" style="background:#b45309;margin-top:10px" onclick="buatKodePemulihan()">Buat Kode Pemulihan Kata Sandi Admin</button>
+        <p class="sub" style="margin-top:8px">Kode Pemulihan untuk Admin yang lupa kata sandi: terikat Kode Perangkat di atas, sekali pakai, berlaku hari ini. Pembeli memasukkannya lewat tombol <b>Lupa Kata Sandi?</b> di halaman login.</p>
 
         <div id="resultBox" class="result-box">
-            <div class="result-label">Kode Aktivasi Siap Kirim</div>
+            <div class="result-label" id="resultLabel">Kode Aktivasi Siap Kirim</div>
             <div id="outputKey" class="result-key">KEY-0000-0000-0000</div>
             <div class="btn-group">
                 <button class="btn btn-copy" onclick="salinKode()">Salin Kode</button>
@@ -123,7 +125,7 @@
         </div>
 
         <div class="note">
-            <b>Peringatan:</b> Jangan pernah membagikan tautan atau file ini kepada pembeli. Simpan hanya untuk penggunaan pribadi penjual.
+            <b>Peringatan:</b> Jangan pernah membagikan file <b>Keygen_Penjual.html</b> ini kepada pembeli. File ini bekerja 100% offline di HP maupun laptop.
         </div>
     </div>
 
@@ -152,6 +154,39 @@
             return `KEY-${p1}-${p2}-${p3}`;
         }
 
+
+        function generateRecoveryCode(deviceId) {
+            const dev = (deviceId || "").trim().toUpperCase();
+            const d = new Date();
+            const p = (n) => String(n).padStart(2, "0");
+            const tanggal = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+            const str = dev + "|PEMULIHAN-SANDI|" + tanggal + "|" + SECRET_SALT + "|" + dev.split("").reverse().join("");
+            let h1 = 0x811c9dc5, h2 = 0x01000193, h3 = 0x9e3779b9;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 16777619);
+                h2 = Math.imul(h2 ^ (ch + i), 2246822519);
+                h3 = Math.imul(h3 ^ (ch * 31 + i), 3266489917);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 13), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 16), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 13), 2246822507) ^ Math.imul(h3 ^ (h3 >>> 16), 3266489909);
+            h3 = Math.imul(h3 ^ (h3 >>> 13), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 16), 3266489909);
+            const bagian = (h) => (h >>> 0).toString(16).toUpperCase().padStart(8, "0").slice(0, 4);
+            return "REC-" + bagian(h1) + "-" + bagian(h2) + "-" + bagian(h3);
+        }
+
+        function buatKodePemulihan() {
+            const devId = document.getElementById("inputDeviceId").value.trim().toUpperCase();
+            if (!devId) {
+                alert("Masukkan Kode Perangkat pembeli terlebih dahulu!");
+                return;
+            }
+            const key = generateRecoveryCode(devId);
+            document.getElementById("resultLabel").innerText = "Kode Pemulihan Siap Kirim (berlaku hari ini, sekali pakai)";
+            document.getElementById("outputKey").innerText = key;
+            document.getElementById("resultBox").style.display = "block";
+        }
+
         function buatKode() {
             const devId = document.getElementById("inputDeviceId").value.trim().toUpperCase();
             if (!devId) {
@@ -159,6 +194,7 @@
                 return;
             }
             const key = generateLicenseKey(devId);
+            document.getElementById("resultLabel").innerText = "Kode Aktivasi Siap Kirim";
             document.getElementById("outputKey").innerText = key;
             document.getElementById("resultBox").style.display = "block";
         }
@@ -177,7 +213,10 @@
             const nama = document.getElementById("inputNamaPembeli").value.trim();
             const key = document.getElementById("outputKey").innerText;
             const sapaan = nama ? `Halo *${nama}*,\n\n` : `Halo,\n\n`;
-            const pesan = `${sapaan}Berikut adalah Kode Aktivasi Aplikasi Madrasah Offline Anda:\n\n• Kode Perangkat: *${devId}*\n• Kode Aktivasi: *${key}*\n\nSilakan masukkan kode aktivasi tersebut pada layar aktivasi aplikasi. Terima kasih.`;
+            const pemulihan = key.startsWith("REC-");
+            const pesan = pemulihan
+                ? `${sapaan}Berikut adalah Kode Pemulihan Kata Sandi Admin MADASA Anda:\n\n• Kode Perangkat: *${devId}*\n• Kode Pemulihan: *${key}*\n\nKode ini sekali pakai dan berlaku hari ini. Klik tombol Lupa Kata Sandi? di halaman login, masukkan kode ini, lalu buat kata sandi Admin baru. Data Anda tidak hilang. Terima kasih.`
+                : `${sapaan}Berikut adalah Kode Aktivasi Aplikasi Madrasah Offline Anda:\n\n• Kode Perangkat: *${devId}*\n• Kode Aktivasi: *${key}*\n\nSilakan masukkan kode aktivasi tersebut pada layar aktivasi aplikasi. Terima kasih.`;
             window.open("https://wa.me/?text=" + encodeURIComponent(pesan), "_blank");
         }
     </script>
